@@ -263,9 +263,12 @@
     document.getElementById('btn-os-android').addEventListener('click', () => os.setOS('android'));
 
     // Quick Screen Pills
-    document.querySelectorAll('.quick-screens .pill-btn').forEach((btn) => {
+    document.querySelectorAll('.quick-screens .pill-btn[data-screen]').forEach((btn) => {
       btn.addEventListener('click', () => os.openScreen(btn.dataset.screen));
     });
+    document.getElementById('btn-open-cc').addEventListener('click', () => os.toggleControlCenter());
+    document.getElementById('btn-open-switcher').addEventListener('click', () => os.openAppSwitcher());
+    document.getElementById('btn-reboot-phone').addEventListener('click', () => os.rebootDevice());
 
     // Chassis Finish Swatches
     document.querySelectorAll('#frame-swatches .swatch').forEach((btn) => {
@@ -292,6 +295,9 @@
     });
     document.getElementById('chk-statusbar').addEventListener('change', (e) => {
       os.toggleStatusBar(e.target.checked);
+    });
+    document.getElementById('chk-darkmode').addEventListener('change', (e) => {
+      os.setDarkMode(e.target.checked);
     });
 
     // Wallpapers
@@ -377,6 +383,8 @@
     document.getElementById('btn-record').addEventListener('click', toggleRecording);
     document.getElementById('btn-snapshot').addEventListener('click', exportPngSnapshot);
 
+    initDeviceCLI();
+
     // Keyboard Shortcuts (ignored while typing in inputs)
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
@@ -384,6 +392,118 @@
       if (e.key === 'Escape' && state.cleanStage) toggleCleanStage(false);
       if (e.key.toLowerCase() === 't') toggleTouchCursor();
     });
+  }
+
+  function initDeviceCLI() {
+    const cliForm = document.getElementById('cli-form');
+    const cliInput = document.getElementById('cli-input');
+    const cliLog = document.getElementById('cli-log');
+
+    function logLine(text, isErr = false) {
+      const div = document.createElement('div');
+      div.innerHTML = `<span class="${isErr ? 'cli-err' : 'cli-ok'}">vphone&gt;</span> ${text}`;
+      cliLog.appendChild(div);
+      cliLog.scrollTop = cliLog.scrollHeight;
+    }
+
+    function runCommand(raw) {
+      const cmdLine = raw.trim();
+      if (!cmdLine) return;
+      const parts = cmdLine.match(/(?:[^\s"]+|"[^"]*")+/g) || [];
+      const cmd = (parts[0] || '').toLowerCase();
+      const args = parts.slice(1).map((a) => a.replace(/^"|"$/g, ''));
+
+      const validApps = ['lock', 'home', 'messages', 'music', 'camera', 'call', 'media', 'calculator', 'notes', 'browser', 'settings'];
+
+      switch (cmd) {
+        case 'help':
+          logLine('open &lt;app&gt;, os &lt;ios|android&gt;, dark &lt;on|off&gt;, cc, switcher, search, lock, home, reboot, notify &lt;app&gt; &lt;msg&gt;, say &lt;msg&gt;, call, motion &lt;preset&gt;, bg &lt;mode&gt;, screenshot');
+          break;
+        case 'open':
+          if (validApps.includes(args[0])) {
+            os.openScreen(args[0]);
+            logLine(`opened ${args[0]}`);
+          } else {
+            logLine(`unknown app (${validApps.join(', ')})`, true);
+          }
+          break;
+        case 'os':
+          if (args[0] === 'ios' || args[0] === 'android') {
+            os.setOS(args[0]);
+            logLine(`switched OS to ${args[0]}`);
+          } else {
+            logLine('usage: os ios | os android', true);
+          }
+          break;
+        case 'dark':
+          os.setDarkMode(args[0] !== 'off');
+          logLine(`dark mode ${args[0] !== 'off' ? 'on' : 'off'}`);
+          break;
+        case 'cc':
+          os.toggleControlCenter();
+          logLine('toggled Control Center');
+          break;
+        case 'switcher':
+          os.openAppSwitcher();
+          logLine('opened App Switcher');
+          break;
+        case 'search':
+          os.openSpotlight();
+          logLine('opened Spotlight');
+          break;
+        case 'lock':
+          os.openScreen('lock');
+          logLine('locked screen');
+          break;
+        case 'home':
+          os.openScreen('home');
+          logLine('home screen');
+          break;
+        case 'reboot':
+          os.rebootDevice();
+          logLine('rebooting device...');
+          break;
+        case 'notify':
+          os.triggerNotification(args[0] || 'Messages', state.contactName, args.slice(1).join(' ') || 'CLI Notification');
+          logLine('notification triggered');
+          break;
+        case 'say':
+          os.openScreen('messages');
+          os.addChatMessage('me', args.join(' ') || 'Hello from vphone CLI!');
+          logLine('sent message');
+          break;
+        case 'call':
+          os.startIncomingCall();
+          logLine('incoming call triggered');
+          break;
+        case 'motion':
+          if (['static', 'float', 'hero', 'orbit', 'bounce'].includes(args[0])) {
+            setMotionPreset(args[0]);
+            logLine(`motion preset: ${args[0]}`);
+          } else {
+            logLine('presets: static, float, hero, orbit, bounce', true);
+          }
+          break;
+        case 'bg':
+          setStageBackground(args[0] || 'studio-dark');
+          logLine(`background: ${args[0] || 'studio-dark'}`);
+          break;
+        case 'screenshot':
+          exportPngSnapshot();
+          logLine('captured 2x PNG');
+          break;
+        default:
+          logLine(`unknown command "${cmd}" — type help`, true);
+      }
+    }
+
+    cliForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      runCommand(cliInput.value);
+      cliInput.value = '';
+    });
+
+    document.getElementById('btn-cli-help').addEventListener('click', () => runCommand('help'));
   }
 
   document.addEventListener('DOMContentLoaded', () => {

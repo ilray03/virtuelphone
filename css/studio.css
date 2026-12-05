@@ -742,3 +742,37 @@ body.clean-stage .clean-exit-bar {
     order: -1;
   }
 }
+
+/* Device CLI Console (vphone-cli style) */
+.cli-log {
+  background: #080a0f;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 8px;
+  height: 76px;
+  overflow-y: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+}
+
+.cli-ok {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.cli-err {
+  color: #f87171;
+}
+
+.cli-form {
+  display: flex;
+  gap: 6px;
+}
+
+.cli-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}

@@ -2,6 +2,7 @@
   const { state, showToast } = global.VirtuelPhone;
 
   const phoneDevice = document.getElementById('phone-device');
+  const phoneScreen = document.getElementById('phone-screen');
   const dynamicIsland = document.getElementById('dynamic-island');
   const statusBar = document.getElementById('status-bar');
   const screenGlare = document.getElementById('screen-glare');
@@ -9,6 +10,9 @@
   const notifBanner = document.getElementById('notification-banner');
   const chatThread = document.getElementById('chat-thread');
   const chatTyping = document.getElementById('chat-typing');
+  const controlCenter = document.getElementById('control-center');
+  const appSwitcher = document.getElementById('app-switcher');
+  const spotlightOverlay = document.getElementById('spotlight-overlay');
 
   let notifTimer = null;
   let demoRunning = false;
@@ -30,11 +34,11 @@
     if (os === 'ios') {
       peerStatus.textContent = 'iMessage';
       chatInput.placeholder = 'iMessage...';
-      settingsOs.textContent = 'iOS 18.2 Simulator';
+      settingsOs.textContent = 'iOS 18.2 · 256 GB';
     } else {
       peerStatus.textContent = 'RCS · Online';
       chatInput.placeholder = 'RCS message...';
-      settingsOs.textContent = 'Android 15 · Material You';
+      settingsOs.textContent = 'Android 15 · 256 GB';
     }
   }
 
@@ -60,12 +64,20 @@
 
   function openScreen(screenName) {
     state.activeScreen = screenName;
+    controlCenter.classList.add('hidden');
+    appSwitcher.classList.add('hidden');
+    spotlightOverlay.classList.add('hidden');
+
     document.querySelectorAll('.os-view').forEach((view) => {
       view.classList.toggle('active', view.id === `view-${screenName}`);
     });
-    document.querySelectorAll('.quick-screens .pill-btn').forEach((btn) => {
+    document.querySelectorAll('.quick-screens .pill-btn[data-screen]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.screen === screenName);
     });
+
+    if (!['lock', 'home'].includes(screenName)) {
+      state.recentApps = [screenName, ...state.recentApps.filter((a) => a !== screenName)].slice(0, 6);
+    }
 
     if (screenName === 'messages') {
       const badge = document.querySelector('.icon-messages .app-badge');
@@ -112,6 +124,24 @@
     notifBanner.classList.remove('visible');
     void notifBanner.offsetWidth;
     notifBanner.classList.add('visible');
+
+    // Add to Lock Screen Notification Stack
+    const lockStack = document.getElementById('lock-notif-stack');
+    if (lockStack) {
+      const card = document.createElement('div');
+      card.className = 'lock-notif-card';
+      card.dataset.openApp = lower.includes('music') ? 'music' : lower.includes('call') ? 'call' : 'messages';
+      card.innerHTML = `
+        <div class="lnc-icon">${iconEl.innerHTML}</div>
+        <div class="lnc-body">
+          <div class="lnc-top"><strong>${title || state.contactName}</strong><span>now</span></div>
+          <div class="lnc-msg">${body || 'New notification'}</div>
+        </div>`;
+      lockStack.prepend(card);
+      while (lockStack.children.length > 3) {
+        lockStack.lastElementChild.remove();
+      }
+    }
 
     clearTimeout(notifTimer);
     notifTimer = setTimeout(() => {
@@ -187,6 +217,10 @@
 
     const diMeta = document.querySelector('.di-meta strong');
     if (diMeta) diMeta.textContent = track.title;
+    const ccTrack = document.getElementById('cc-track-name');
+    if (ccTrack) ccTrack.textContent = track.title;
+    const ccPlayBtn = document.getElementById('cc-play-btn');
+    if (ccPlayBtn) ccPlayBtn.textContent = state.musicPlaying ? '⏸' : '▶';
 
     const playBtn = document.getElementById('music-play');
     const art = document.getElementById('music-art');
@@ -404,13 +438,21 @@
       flashBtn.dataset.on = flashBtn.dataset.on === '1' ? '0' : '1';
     });
 
-    // System bottom navigation
-    document.getElementById('system-nav').addEventListener('click', (e) => {
+    // System bottom navigation (double click or Android Recents opens App Switcher)
+    const sysNav = document.getElementById('system-nav');
+    sysNav.addEventListener('click', (e) => {
       if (e.target.id === 'and-recents') {
-        openScreen('lock');
+        openAppSwitcher();
       } else {
         openScreen('home');
       }
+    });
+    sysNav.addEventListener('dblclick', () => openAppSwitcher());
+
+    // Tap top-right Status Bar for Control Center
+    document.querySelector('.sb-right').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleControlCenter();
     });
 
     // Notification banner click opens Messages
@@ -475,8 +517,249 @@
     document.getElementById('set-switch-os').addEventListener('click', () => {
       setOS(state.os === 'ios' ? 'android' : 'ios');
     });
+    document.getElementById('set-toggle-dark').addEventListener('click', () => {
+      setDarkMode(!state.darkMode);
+    });
+    document.getElementById('set-reboot-phone').addEventListener('click', rebootDevice);
     document.getElementById('btn-browser-refresh').addEventListener('click', () => {
       showToast('Page refreshed');
+    });
+
+    initControlCenter();
+    initAppSwitcher();
+    initSpotlight();
+    initCameraApp();
+  }
+
+  function setDarkMode(on) {
+    state.darkMode = on;
+    phoneScreen.classList.toggle('dark-mode', on);
+    const chk = document.getElementById('chk-darkmode');
+    if (chk) chk.checked = on;
+    const ccDark = document.getElementById('cc-dark-toggle');
+    if (ccDark) ccDark.classList.toggle('active', on);
+    const lbl = document.getElementById('set-dark-label');
+    if (lbl) lbl.textContent = on ? 'On' : 'Off';
+  }
+
+  function setBrightness(pct) {
+    state.brightness = pct;
+    const overlay = document.getElementById('screen-brightness');
+    if (overlay) {
+      overlay.style.opacity = String(((100 - pct) / 100) * 0.72);
+    }
+    const slider = document.getElementById('cc-brightness');
+    if (slider) slider.value = pct;
+  }
+
+  function toggleControlCenter(force) {
+    const show = typeof force === 'boolean' ? force : controlCenter.classList.contains('hidden');
+    controlCenter.classList.toggle('hidden', !show);
+    if (show) {
+      appSwitcher.classList.add('hidden');
+      spotlightOverlay.classList.add('hidden');
+    }
+  }
+
+  function initControlCenter() {
+    document.getElementById('cc-close-btn').addEventListener('click', () => toggleControlCenter(false));
+    document.getElementById('cc-dark-toggle').addEventListener('click', () => setDarkMode(!state.darkMode));
+    document.getElementById('cc-cam-shortcut').addEventListener('click', () => openScreen('camera'));
+    document.getElementById('cc-lock-shortcut').addEventListener('click', () => openScreen('lock'));
+    document.getElementById('cc-play-btn').addEventListener('click', toggleMusicPlay);
+    document.getElementById('cc-next-btn').addEventListener('click', () => {
+      state.trackIndex = (state.trackIndex + 1) % state.tracks.length;
+      syncTrackUI();
+    });
+    document.getElementById('cc-brightness').addEventListener('input', (e) => setBrightness(Number(e.target.value)));
+
+    ['cc-wifi', 'cc-bt'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', (e) => e.currentTarget.classList.toggle('active-blue'));
+    });
+    document.getElementById('cc-cellular').addEventListener('click', (e) => e.currentTarget.classList.toggle('active-green'));
+    document.getElementById('cc-airplane').addEventListener('click', (e) => e.currentTarget.classList.toggle('active-amber'));
+  }
+
+  function openAppSwitcher() {
+    controlCenter.classList.add('hidden');
+    spotlightOverlay.classList.add('hidden');
+    const container = document.getElementById('switcher-cards');
+    const names = {
+      messages: 'Messages',
+      music: 'Music',
+      camera: 'Camera',
+      call: 'Phone',
+      media: 'Mockup',
+      calculator: 'Calculator',
+      notes: 'Notes',
+      browser: 'Safari',
+      settings: 'Settings'
+    };
+
+    container.innerHTML = '';
+    if (state.recentApps.length === 0) {
+      container.innerHTML = '<div style="grid-column:span 2;text-align:center;color:#94a3b8;padding-top:40px;">No Open Apps</div>';
+    } else {
+      state.recentApps.forEach((appKey) => {
+        const card = document.createElement('div');
+        card.className = 'sw-card';
+        card.innerHTML = `
+          <div class="sw-card-top">
+            <span>${names[appKey] || appKey}</span>
+            <button class="sw-close" data-close-app="${appKey}">✕</button>
+          </div>
+          <div class="sw-preview">Tap to resume</div>`;
+        card.addEventListener('click', (e) => {
+          const closeBtn = e.target.closest('[data-close-app]');
+          if (closeBtn) {
+            e.stopPropagation();
+            state.recentApps = state.recentApps.filter((a) => a !== closeBtn.dataset.closeApp);
+            openAppSwitcher();
+            return;
+          }
+          openScreen(appKey);
+        });
+        container.appendChild(card);
+      });
+    }
+    appSwitcher.classList.remove('hidden');
+  }
+
+  function initAppSwitcher() {
+    document.getElementById('btn-close-switcher').addEventListener('click', () => {
+      appSwitcher.classList.add('hidden');
+    });
+  }
+
+  function openSpotlight() {
+    controlCenter.classList.add('hidden');
+    appSwitcher.classList.add('hidden');
+    spotlightOverlay.classList.remove('hidden');
+    const input = document.getElementById('spotlight-input');
+    input.value = '';
+    renderSpotlightResults('');
+    setTimeout(() => input.focus(), 50);
+  }
+
+  function renderSpotlightResults(query) {
+    const apps = [
+      { id: 'messages', name: 'Messages' },
+      { id: 'camera', name: 'Camera' },
+      { id: 'music', name: 'Music' },
+      { id: 'call', name: 'Phone' },
+      { id: 'media', name: 'Mockup Viewer' },
+      { id: 'calculator', name: 'Calculator' },
+      { id: 'notes', name: 'Notes' },
+      { id: 'browser', name: 'Safari Browser' },
+      { id: 'settings', name: 'Settings' }
+    ];
+    const q = query.trim().toLowerCase();
+    const filtered = apps.filter((a) => a.name.toLowerCase().includes(q));
+    const resEl = document.getElementById('spotlight-results');
+    resEl.innerHTML = '';
+    filtered.forEach((app) => {
+      const btn = document.createElement('button');
+      btn.className = 'spot-item';
+      btn.innerHTML = `<span>${app.name}</span><span>Open ›</span>`;
+      btn.addEventListener('click', () => openScreen(app.id));
+      resEl.appendChild(btn);
+    });
+  }
+
+  function initSpotlight() {
+    document.getElementById('btn-open-spotlight').addEventListener('click', openSpotlight);
+    document.getElementById('btn-close-spotlight').addEventListener('click', () => {
+      spotlightOverlay.classList.add('hidden');
+    });
+    document.getElementById('spotlight-input').addEventListener('input', (e) => {
+      renderSpotlightResults(e.target.value);
+    });
+  }
+
+  function rebootDevice() {
+    const bootScreen = document.getElementById('boot-screen');
+    const bar = document.getElementById('boot-progress-bar');
+    controlCenter.classList.add('hidden');
+    appSwitcher.classList.add('hidden');
+    spotlightOverlay.classList.add('hidden');
+    bootScreen.classList.remove('hidden');
+    bar.style.width = '0%';
+
+    let pct = 0;
+    const iv = setInterval(() => {
+      pct += 14;
+      bar.style.width = `${Math.min(100, pct)}%`;
+      if (pct >= 100) {
+        clearInterval(iv);
+        setTimeout(() => {
+          bootScreen.classList.add('hidden');
+          openScreen('lock');
+          showToast('Device rebooted');
+        }, 280);
+      }
+    }, 180);
+  }
+
+  function initCameraApp() {
+    const video = document.getElementById('cam-video-stream');
+    const studioScene = document.getElementById('cam-studio-scene');
+    const liveBtn = document.getElementById('cam-live-btn');
+    const flashBtn = document.getElementById('cam-flash-btn');
+    const flashFx = document.getElementById('cam-flash-fx');
+    const thumb = document.getElementById('cam-thumb');
+    let camStream = null;
+    let zoom = 1;
+
+    document.getElementById('cam-zoom-row').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cam-zoom');
+      if (!btn) return;
+      zoom = Number(btn.dataset.zoom);
+      document.querySelectorAll('.cam-zoom').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      video.style.transform = `scale(${zoom})`;
+      studioScene.style.transform = `scale(${zoom})`;
+    });
+
+    document.querySelectorAll('.cam-modes span').forEach((sp) => {
+      sp.addEventListener('click', () => {
+        document.querySelectorAll('.cam-modes span').forEach((s) => s.classList.remove('active'));
+        sp.classList.add('active');
+      });
+    });
+
+    flashBtn.addEventListener('click', () => {
+      flashBtn.textContent = flashBtn.textContent.includes('Auto') ? '⚡ On' : '⚡ Auto';
+    });
+
+    liveBtn.addEventListener('click', async () => {
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+        video.classList.add('hidden');
+        studioScene.classList.remove('hidden');
+        liveBtn.textContent = 'Live Cam';
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        video.srcObject = camStream;
+        video.classList.remove('hidden');
+        studioScene.classList.add('hidden');
+        liveBtn.textContent = 'Live ON';
+      } catch (_) {
+        showToast('Webcam permission unavailable — using Studio lens');
+      }
+    });
+
+    document.getElementById('cam-shutter').addEventListener('click', () => {
+      flashFx.classList.add('snap');
+      setTimeout(() => flashFx.classList.remove('snap'), 160);
+      thumb.style.background = 'linear-gradient(135deg, #6366f1, #ec4899)';
+      showToast('Photo captured');
+    });
+
+    document.getElementById('cam-flip-btn').addEventListener('click', () => {
+      studioScene.style.filter = studioScene.style.filter ? '' : 'hue-rotate(120deg)';
     });
   }
 
@@ -486,6 +769,12 @@
     setFinish,
     openScreen,
     setWallpaper,
+    setDarkMode,
+    setBrightness,
+    toggleControlCenter,
+    openAppSwitcher,
+    openSpotlight,
+    rebootDevice,
     updateClockAndBattery,
     triggerNotification,
     setContactName,

@@ -38,9 +38,12 @@
         <button class="pill-btn" data-screen="lock" title="Lock Screen">Lock</button>
         <button class="pill-btn active" data-screen="home" title="Home Screen">Home</button>
         <button class="pill-btn" data-screen="messages" title="Messages Simulator">Chat</button>
+        <button class="pill-btn" data-screen="camera" title="Live Camera App">Camera</button>
         <button class="pill-btn" data-screen="music" title="Music Player">Music</button>
-        <button class="pill-btn" data-screen="call" title="Call Screen">Call</button>
         <button class="pill-btn" data-screen="media" title="Custom Image/Video Mockup">Mockup</button>
+        <button class="pill-btn" id="btn-open-cc" title="Open Control Center">Control</button>
+        <button class="pill-btn" id="btn-open-switcher" title="App Switcher">Apps</button>
+        <button class="pill-btn" id="btn-reboot-phone" title="Reboot Virtual Phone">Reboot</button>
       </div>
     </div>
 
@@ -115,6 +118,10 @@
             <input type="checkbox" id="chk-statusbar" checked />
             <span>Status Bar</span>
           </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chk-darkmode" />
+            <span>Dark Apps</span>
+          </label>
         </div>
       </div>
 
@@ -186,6 +193,104 @@
                 <div class="phone-screen" id="phone-screen">
                   <!-- Wallpaper Layer -->
                   <div class="screen-wallpaper wp-aurora" id="screen-wallpaper"></div>
+
+                  <!-- Screen Brightness Dimmer -->
+                  <div class="screen-brightness" id="screen-brightness"></div>
+
+                  <!-- Realistic Boot Screen (iOS / Android) -->
+                  <div class="boot-screen hidden" id="boot-screen">
+                    <div class="boot-logo-ios" aria-hidden="true">
+                      <svg width="56" height="68" viewBox="0 0 170 205" fill="#fff">
+                        <path d="M150.4 130.3c-2.8 6.5-6.1 12.4-10.1 17.9-5.3 7.4-9.6 12.5-13 15.4-5.2 4.8-10.8 7.2-16.8 7.4-4.3 0-9.5-1.2-15.6-3.7-6.1-2.5-11.7-3.7-16.8-3.7-5.4 0-11.2 1.2-17.4 3.7-6.2 2.5-11.2 3.8-15 3.9-5.8.2-11.5-2.3-17.2-7.6-3.7-3.2-8.2-8.5-13.5-16-5.8-8.1-10.5-17.5-14.3-28.2C7.4 107.6 5.5 96.4 5.5 85.7c0-12.5 2.7-23.3 8.1-32.3 4.3-7.3 10-13.1 17.2-17.3 7.2-4.2 14.9-6.4 23.2-6.5 4.6 0 10.6 1.4 18.1 4.2 7.4 2.8 12.2 4.2 14.3 4.2 1.6 0 6.9-1.7 15.8-5 8.5-3.1 15.6-4.4 21.5-4 15.9 1.3 27.8 7.5 35.8 18.8-14.2 8.6-21.2 20.6-21 36.1.1 12 4.5 22.1 13.1 30.1 6.1 5.7 13.1 9.5 21.1 11.4-1.7 4.9-3.6 9.6-5.9 14.2h3.6ZM119.5 6.8c0 9.4-3.4 18.2-10.3 26.3-8.3 9.7-18.3 15.3-29.2 14.4-.1-1.1-.2-2.3-.2-3.5 0-9 3.9-18.7 11-26.6 3.5-4 8-7.4 13.4-10 5.4-2.6 10.5-4 15.3-4.3.1 1.3.1 2.5 0 3.7Z"/>
+                      </svg>
+                    </div>
+                    <div class="boot-logo-android" aria-hidden="true">
+                      <svg width="68" height="68" viewBox="0 0 24 24" fill="#3ddc84">
+                        <path d="M17.6 9.48 19.44 6.3a.37.37 0 0 0-.14-.5.37.37 0 0 0-.5.13l-1.86 3.22a11.35 11.35 0 0 0-9.88 0L5.2 5.93a.37.37 0 0 0-.5-.13.37.37 0 0 0-.14.5l1.84 3.18C3.28 11.18 1.24 14.35 1 18h22c-.24-3.65-2.28-6.82-5.4-8.52ZM7 14.75a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z"/>
+                      </svg>
+                    </div>
+                    <div class="boot-progress-track">
+                      <div class="boot-progress-bar" id="boot-progress-bar"></div>
+                    </div>
+                  </div>
+
+                  <!-- Control Center / Quick Settings Overlay -->
+                  <div class="control-center hidden" id="control-center">
+                    <div class="cc-grid">
+                      <div class="cc-card cc-connectivity">
+                        <button class="cc-circle" id="cc-airplane" title="Airplane Mode">
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z"/></svg>
+                        </button>
+                        <button class="cc-circle active-green" id="cc-cellular" title="5G Cellular">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h3v-4H2v4Zm5 0h3v-8H7v8Zm5 0h3V8h-3v12Zm5 0h3V4h-3v16Z"/></svg>
+                        </button>
+                        <button class="cc-circle active-blue" id="cc-wifi" title="Wi-Fi">
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+                        </button>
+                        <button class="cc-circle active-blue" id="cc-bt" title="Bluetooth">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11L12 23V1l5.5 5.5-11 11"/></svg>
+                        </button>
+                      </div>
+
+                      <div class="cc-card cc-media">
+                        <div class="cc-media-title" id="cc-track-name">Midnight Motion</div>
+                        <div class="cc-media-sub">Studio Beats</div>
+                        <div class="cc-media-btns">
+                          <button id="cc-play-btn">▶</button>
+                          <button id="cc-next-btn">⏭</button>
+                        </div>
+                      </div>
+
+                      <div class="cc-sliders">
+                        <div class="cc-slider-pill">
+                          <span class="cc-slider-icon">☀️</span>
+                          <input type="range" id="cc-brightness" min="25" max="100" value="100" title="Screen Brightness" />
+                        </div>
+                        <div class="cc-slider-pill">
+                          <span class="cc-slider-icon">🔊</span>
+                          <input type="range" id="cc-volume" min="0" max="100" value="75" title="Volume" />
+                        </div>
+                      </div>
+
+                      <div class="cc-toggles-row">
+                        <button class="cc-tile" id="cc-dark-toggle" title="Toggle Dark Mode">
+                          <span>🌙</span>
+                          <small>Dark</small>
+                        </button>
+                        <button class="cc-tile" id="cc-cam-shortcut" title="Open Camera">
+                          <span>📷</span>
+                          <small>Camera</small>
+                        </button>
+                        <button class="cc-tile" id="cc-lock-shortcut" title="Lock Phone">
+                          <span>🔒</span>
+                          <small>Lock</small>
+                        </button>
+                        <button class="cc-tile" id="cc-close-btn" title="Close Control Center">
+                          <span>✕</span>
+                          <small>Close</small>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Multitasking App Switcher -->
+                  <div class="app-switcher hidden" id="app-switcher">
+                    <div class="switcher-header">
+                      <span>Recent Apps</span>
+                      <button id="btn-close-switcher">Done</button>
+                    </div>
+                    <div class="switcher-cards" id="switcher-cards"></div>
+                  </div>
+
+                  <!-- Spotlight Search Overlay -->
+                  <div class="spotlight-overlay hidden" id="spotlight-overlay">
+                    <div class="spotlight-bar">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                      <input type="text" id="spotlight-input" placeholder="Search apps, tools..." autocomplete="off" />
+                      <button id="btn-close-spotlight">Cancel</button>
+                    </div>
+                    <div class="spotlight-results" id="spotlight-results"></div>
+                  </div>
 
                   <!-- Status Bar -->
                   <div class="status-bar" id="status-bar">
@@ -275,6 +380,17 @@
                           <span>10:30</span>
                         </div>
                       </div>
+                      <div class="lock-notif-stack" id="lock-notif-stack">
+                        <div class="lock-notif-card" data-open-app="messages">
+                          <div class="lnc-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 3.2C6.48 3.2 2 6.87 2 11.4c0 2.55 1.42 4.83 3.65 6.33-.2 1.4-.84 2.65-1.85 3.52 1.88-.18 3.66-.86 5.08-1.94.98.2 2.03.3 3.12.3 5.52 0 10-3.67 10-8.2S17.52 3.2 12 3.2Z"/></svg>
+                          </div>
+                          <div class="lnc-body">
+                            <div class="lnc-top"><strong>Alex Rivera</strong><span>2m ago</span></div>
+                            <div class="lnc-msg">Switch to Chroma Green so we can drop it into After Effects!</div>
+                          </div>
+                        </div>
+                      </div>
                       <div class="lock-bottom">
                         <button class="lock-quick-btn" id="lock-flash" title="Flashlight">
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -284,7 +400,7 @@
                           </svg>
                         </button>
                         <button class="lock-unlock-btn" id="btn-unlock">Swipe or Tap to Unlock</button>
-                        <button class="lock-quick-btn" data-open-app="media" title="Camera / Mockup">
+                        <button class="lock-quick-btn" data-open-app="camera" title="Camera">
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                             <circle cx="12" cy="13" r="4"/>
@@ -421,11 +537,10 @@
                         </button>
                       </div>
 
-                      <div class="home-page-dots" aria-hidden="true">
-                        <span class="dot active"></span>
-                        <span class="dot"></span>
-                        <span class="dot"></span>
-                      </div>
+                      <button class="spotlight-pill" id="btn-open-spotlight" title="Search Apps">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <span>Search</span>
+                      </button>
 
                       <div class="home-dock">
                         <button class="app-icon" data-open-app="call" title="Phone">
@@ -701,14 +816,24 @@
                         <div class="setting-card">
                           <div class="setting-avatar">VP</div>
                           <div>
-                            <strong>VirtuelPhone User</strong>
-                            <small id="settings-os-label">iOS 18.2 Simulator</small>
+                            <strong>VirtuelPhone Pro</strong>
+                            <small id="settings-os-label">iOS 18.2 · 256 GB</small>
+                          </div>
+                        </div>
+                        <div class="setting-group">
+                          <div class="setting-storage">
+                            <div class="ss-head"><span>Phone Storage</span><span>84 GB / 256 GB</span></div>
+                            <div class="ss-bar"><div class="ss-fill" style="width:33%"></div></div>
                           </div>
                         </div>
                         <div class="setting-group">
                           <button class="setting-item" id="set-switch-os">
                             <span>Switch OS (iOS / Android)</span>
                             <span>⇄</span>
+                          </button>
+                          <button class="setting-item" id="set-toggle-dark">
+                            <span>Dark Appearance</span>
+                            <span id="set-dark-label">Off</span>
                           </button>
                           <button class="setting-item" data-open-app="lock">
                             <span>Go to Lock Screen</span>
@@ -718,6 +843,46 @@
                             <span>Open Mockup Loader</span>
                             <span>›</span>
                           </button>
+                          <button class="setting-item" id="set-reboot-phone">
+                            <span style="color:#ef4444;">Restart Device</span>
+                            <span>↻</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 11. REAL CAMERA VIEWFINDER APP -->
+                    <div class="os-view view-app view-camera" id="view-camera">
+                      <div class="cam-top-bar">
+                        <button class="cam-chip" id="cam-flash-btn">⚡ Auto</button>
+                        <button class="cam-chip" id="cam-live-btn" title="Use your real webcam">Live Cam</button>
+                        <button class="cam-chip" data-go-home="true">Done</button>
+                      </div>
+                      <div class="cam-viewfinder" id="cam-viewfinder">
+                        <video id="cam-video-stream" class="cam-video hidden" autoplay playsinline muted></video>
+                        <div class="cam-studio-scene" id="cam-studio-scene">
+                          <div class="cam-grid-lines"></div>
+                          <div class="cam-focus-box"></div>
+                          <div class="cam-scene-label">PRO RAW · 48MP · 24mm f/1.78</div>
+                        </div>
+                        <div class="cam-flash-fx" id="cam-flash-fx"></div>
+                      </div>
+                      <div class="cam-controls">
+                        <div class="cam-zoom-row" id="cam-zoom-row">
+                          <button class="cam-zoom" data-zoom="0.85">0.5</button>
+                          <button class="cam-zoom active" data-zoom="1">1× </button>
+                          <button class="cam-zoom" data-zoom="1.5">2</button>
+                          <button class="cam-zoom" data-zoom="2.2">5</button>
+                        </div>
+                        <div class="cam-modes">
+                          <span>VIDEO</span>
+                          <span class="active">PHOTO</span>
+                          <span>PORTRAIT</span>
+                        </div>
+                        <div class="cam-shutter-row">
+                          <div class="cam-thumb" id="cam-thumb" title="Last Capture"></div>
+                          <button class="cam-shutter" id="cam-shutter" aria-label="Take Photo"></button>
+                          <button class="cam-flip" id="cam-flip-btn" title="Switch Effect">↻</button>
                         </div>
                       </div>
                     </div>
@@ -826,6 +991,20 @@
           <button class="studio-btn half" id="btn-trigger-call">📞 Incoming Call</button>
           <button class="studio-btn half" id="btn-clear-chat">Clear Chat</button>
         </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-header-row">
+          <h2 class="panel-title">Device CLI (vphone style)</h2>
+          <button class="mini-link" id="btn-cli-help">help</button>
+        </div>
+        <div class="cli-log" id="cli-log">
+          <div><span class="cli-ok">vphone&gt;</span> ready (type <code>help</code>)</div>
+        </div>
+        <form class="cli-form" id="cli-form">
+          <input type="text" id="cli-input" class="text-input cli-input" placeholder="e.g. open camera, dark on, reboot" autocomplete="off" />
+          <button type="submit" class="studio-btn accent">Run</button>
+        </form>
       </div>
     </aside>
   </main>
