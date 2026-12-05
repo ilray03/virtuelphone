@@ -2,6 +2,7 @@
   const { state, showToast, os } = global.VirtuelPhone;
 
   const studioStage = document.getElementById('studio-stage');
+  const phoneCaptureBox = document.getElementById('phone-capture-box');
   const motionRig = document.getElementById('phone-motion-rig');
   const wrapper3D = document.getElementById('phone-3d-wrapper');
   const touchCursor = document.getElementById('touch-cursor');
@@ -9,6 +10,9 @@
   let mediaRecorder = null;
   let recordedChunks = [];
   let captureStream = null;
+  let cropMode = 'phone'; // 'phone' | 'stage'
+  let recTimerInterval = null;
+  let recCleanupFn = null;
 
   function apply3DTransform() {
     wrapper3D.style.transform =
@@ -112,7 +116,65 @@
     });
   }
 
-  /* Screen / Tab WebM Video Recorder */
+  /* Pick best crisp WebM codec available */
+  function getBestVideoMimeType() {
+    const candidates = [
+      'video/webm;codecs=vp9',
+      'video/webm;codecs=h264',
+      'video/webm;codecs=vp8',
+      'video/webm'
+    ];
+    return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+  }
+
+  /* Fallback 60fps Canvas cropper if CropTarget is unavailable */
+  function createCroppedCanvasStream(rawStream, targetEl) {
+    const video = document.createElement('video');
+    video.srcObject = rawStream;
+    video.muted = true;
+    video.playsInline = true;
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    let rafId = 0;
+
+    return new Promise((resolve) => {
+      video.onloadedmetadata = () => {
+        video.play().catch(() => {});
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = targetEl.getBoundingClientRect();
+        canvas.width = Math.max(2, Math.round(rect.width * dpr));
+        canvas.height = Math.max(2, Math.round(rect.height * dpr));
+
+        const draw = () => {
+          const r = targetEl.getBoundingClientRect();
+          const scaleX = video.videoWidth / window.innerWidth;
+          const scaleY = video.videoHeight / window.innerHeight;
+          const sx = Math.max(0, r.left * scaleX);
+          const sy = Math.max(0, r.top * scaleY);
+          const sw = Math.min(video.videoWidth - sx, r.width * scaleX);
+          const sh = Math.min(video.videoHeight - sy, r.height * scaleY);
+          if (sw > 0 && sh > 0) {
+            ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+          }
+          rafId = requestAnimationFrame(draw);
+        };
+        rafId = requestAnimationFrame(draw);
+
+        const outStream = canvas.captureStream(60);
+        resolve({
+          stream: outStream,
+          cleanup: () => {
+            cancelAnimationFrame(rafId);
+            video.pause();
+            video.srcObject = null;
+          }
+        });
+      };
+    });
+  }
+
+  /* Phone-Only / Stage 60fps High-Bitrate WebM Video Recorder */
   async function toggleRecording() {
     const recBtn = document.getElementById('btn-record');
     const recLabel = document.getElementById('rec-label');
@@ -128,31 +190,63 @@
       return;
     }
 
+    const targetEl = cropMode === 'phone' ? phoneCaptureBox : studioStage;
+
     try {
       captureStream = await navigator.mediaDevices.getDisplayMedia({
-        video: { frameRate: 60, displaySurface: 'browser' },
+        video: {
+          frameRate: { ideal: 60, max: 60 },
+          displaySurface: 'browser'
+        },
         audio: false,
-        preferCurrentTab: true
+        preferCurrentTab: true,
+        selfBrowserSurface: 'include'
       });
 
-      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-        ? 'video/webm;codecs=vp9'
-        : 'video/webm';
+      const [videoTrack] = captureStream.getVideoTracks();
+      let recordStream = captureStream;
+      let usedNativeCrop = false;
 
+      if ('CropTarget' in window && typeof videoTrack.cropTo === 'function') {
+        try {
+          const cropTarget = await window.CropTarget.fromElement(targetEl);
+          await videoTrack.cropTo(cropTarget);
+          usedNativeCrop = true;
+        } catch (_) {
+          usedNativeCrop = false;
+        }
+      }
+
+      if (!usedNativeCrop) {
+        const cropped = await createCroppedCanvasStream(captureStream, targetEl);
+        recordStream = cropped.stream;
+        recCleanupFn = cropped.cleanup;
+      }
+
+      const mimeType = getBestVideoMimeType();
       recordedChunks = [];
-      mediaRecorder = new MediaRecorder(captureStream, { mimeType });
+      mediaRecorder = new MediaRecorder(recordStream, {
+        mimeType,
+        videoBitsPerSecond: 18000000
+      });
 
       mediaRecorder.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
       };
 
       mediaRecorder.onstop = () => {
+        clearInterval(recTimerInterval);
+        document.body.classList.remove('is-recording');
+        if (recCleanupFn) {
+          recCleanupFn();
+          recCleanupFn = null;
+        }
         if (captureStream) {
           captureStream.getTracks().forEach((t) => t.stop());
           captureStream = null;
         }
         recBtn.classList.remove('recording');
-        recLabel.textContent = 'Record';
+        recLabel.textContent = 'Record 60fps';
         cleanBadge.classList.add('hidden');
 
         if (recordedChunks.length > 0) {
@@ -160,32 +254,45 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `virtuelphone-${state.os}-${Date.now()}.webm`;
+          a.download = `virtuelphone-${state.os}-${cropMode}-60fps-${Date.now()}.webm`;
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
-          showToast('Video downloaded (.webm)');
+          showToast('60fps HQ video downloaded (.webm)');
         }
       };
 
-      captureStream.getVideoTracks()[0].addEventListener('ended', () => {
+      videoTrack.addEventListener('ended', () => {
         if (mediaRecorder && mediaRecorder.state === 'recording') {
           mediaRecorder.stop();
         }
       });
 
-      mediaRecorder.start(250);
+      document.body.classList.add('is-recording');
+      document.body.classList.remove('show-crop-guide');
+      mediaRecorder.start(100);
       recBtn.classList.add('recording');
-      recLabel.textContent = 'Stop';
       cleanBadge.classList.remove('hidden');
-      showToast('Recording started — press H for Clean Stage!');
+
+      let sec = 0;
+      recLabel.textContent = 'Stop 00:00';
+      clearInterval(recTimerInterval);
+      recTimerInterval = setInterval(() => {
+        sec += 1;
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        recLabel.textContent = `Stop ${m}:${s}`;
+      }, 1000);
+
+      showToast(`Recording ${cropMode === 'phone' ? 'Phone Only' : 'Full Stage'} at 60fps (18 Mbps)`);
     } catch (err) {
-      showToast('Recording cancelled');
+      showToast('Recording cancelled — choose "Current Tab" when prompted');
     }
   }
 
-  /* PNG Snapshot Export via SVG foreignObject */
+  /* PNG Snapshot Export via SVG foreignObject (Phone Only or Full Stage) */
   async function exportPngSnapshot() {
-    const rect = studioStage.getBoundingClientRect();
+    const targetEl = cropMode === 'phone' ? phoneCaptureBox : studioStage;
+    const rect = targetEl.getBoundingClientRect();
     const width = Math.round(rect.width);
     const height = Math.round(rect.height);
 
@@ -200,7 +307,7 @@
       }
     }
 
-    const clone = studioStage.cloneNode(true);
+    const clone = targetEl.cloneNode(true);
     const hint = clone.querySelector('.stage-hint');
     if (hint) hint.remove();
     const cleanBar = clone.querySelector('.clean-exit-bar');
@@ -210,6 +317,13 @@
 
     clone.style.width = `${width}px`;
     clone.style.height = `${height}px`;
+    if (cropMode === 'phone') {
+      const stageStyle = getComputedStyle(studioStage);
+      clone.style.background = stageStyle.backgroundColor || '#090b10';
+      if (stageStyle.backgroundImage && stageStyle.backgroundImage !== 'none') {
+        clone.style.backgroundImage = stageStyle.backgroundImage;
+      }
+    }
 
     const serialized = new XMLSerializer().serializeToString(clone);
     const svg = `
@@ -242,7 +356,7 @@
         const dlUrl = URL.createObjectURL(pngBlob);
         const a = document.createElement('a');
         a.href = dlUrl;
-        a.download = `virtuelphone-${state.os}-${Date.now()}.png`;
+        a.download = `virtuelphone-${state.os}-${cropMode}-${Date.now()}.png`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
         showToast('2x PNG Snapshot saved!');
@@ -377,10 +491,30 @@
     });
 
     // Topbar Tools
+    const cropBtn = document.getElementById('btn-crop-mode');
+    const recBtn = document.getElementById('btn-record');
+
+    cropBtn.addEventListener('click', () => {
+      cropMode = cropMode === 'phone' ? 'stage' : 'phone';
+      cropBtn.querySelector('span').textContent = cropMode === 'phone' ? 'Crop: Phone' : 'Crop: Stage';
+      showToast(cropMode === 'phone' ? 'Capture cropped to Phone Only' : 'Capture set to Full Stage');
+    });
+
+    [cropBtn, recBtn].forEach((el) => {
+      el.addEventListener('mouseenter', () => {
+        if (cropMode === 'phone' && !document.body.classList.contains('is-recording')) {
+          document.body.classList.add('show-crop-guide');
+        }
+      });
+      el.addEventListener('mouseleave', () => {
+        document.body.classList.remove('show-crop-guide');
+      });
+    });
+
     document.getElementById('btn-touch-cursor').addEventListener('click', () => toggleTouchCursor());
     document.getElementById('btn-clean-stage').addEventListener('click', () => toggleCleanStage(true));
     document.getElementById('btn-exit-clean').addEventListener('click', () => toggleCleanStage(false));
-    document.getElementById('btn-record').addEventListener('click', toggleRecording);
+    recBtn.addEventListener('click', toggleRecording);
     document.getElementById('btn-snapshot').addEventListener('click', exportPngSnapshot);
 
     initDeviceCLI();
@@ -506,10 +640,25 @@
     document.getElementById('btn-cli-help').addEventListener('click', () => runCommand('help'));
   }
 
+  function applyUrlPresets() {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('os') === 'ios' || q.get('os') === 'android') os.setOS(q.get('os'));
+    if (q.get('finish')) os.setFinish(q.get('finish'));
+    if (q.get('screen')) os.openScreen(q.get('screen'));
+    if (q.get('bg')) setStageBackground(q.get('bg'));
+    if (q.get('dark') === '1') os.setDarkMode(true);
+    if (q.has('rotX')) state.rotX = Number(q.get('rotX')) || 0;
+    if (q.has('rotY')) state.rotY = Number(q.get('rotY')) || 0;
+    if (q.has('rotZ')) state.rotZ = Number(q.get('rotZ')) || 0;
+    if (q.get('cc') === '1') os.toggleControlCenter(true);
+    apply3DTransform();
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     os.init();
     apply3DTransform();
     initStageDrag();
     bindStudioControls();
+    applyUrlPresets();
   });
 })(window);

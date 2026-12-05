@@ -61,6 +61,9 @@
         </svg>
         <span>Clean Stage</span>
       </button>
+      <button class="action-btn" id="btn-crop-mode" title="Toggle Capture Crop: Phone Only vs Full Stage">
+        <span>Crop: Phone</span>
+      </button>
       <button class="action-btn" id="btn-snapshot" title="Capture Phone Frame PNG">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -68,9 +71,9 @@
         </svg>
         <span>PNG</span>
       </button>
-      <button class="action-btn primary-rec" id="btn-record" title="Record Studio Video (.webm)">
+      <button class="action-btn primary-rec" id="btn-record" title="Record 60fps High-Quality Video (.webm)">
         <span class="rec-dot"></span>
-        <span id="rec-label">Record</span>
+        <span id="rec-label">Record 60fps</span>
       </button>
     </div>
   </header>
@@ -176,9 +179,10 @@
         <button id="btn-exit-clean" class="exit-clean-btn">Exit Clean Stage (H)</button>
       </div>
 
-      <!-- 3D Perspective Container -->
-      <div class="stage-perspective" id="stage-perspective">
-        <div class="phone-motion-rig motion-static" id="phone-motion-rig">
+      <!-- 3D Perspective & Tight Phone Capture Container -->
+      <div class="phone-capture-box" id="phone-capture-box">
+        <div class="stage-perspective" id="stage-perspective">
+          <div class="phone-motion-rig motion-static" id="phone-motion-rig">
           <div class="phone-3d-wrapper" id="phone-3d-wrapper">
             <!-- Virtual Phone Device -->
             <div class="phone-device os-ios finish-titanium-natural" id="phone-device">
@@ -904,6 +908,7 @@
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
 
