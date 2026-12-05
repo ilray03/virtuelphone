@@ -1,0 +1,12 @@
+{
+  "name": "virtuelphone-studio",
+  "version": "1.0.0",
+  "description": "Interactive Virtual iPhone (iOS) & Android Simulator and Motion Graphics Video Studio",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["virtual-phone", "iphone", "android", "motion-graphics", "mockup", "simulator"],
+  "license": "MIT"
+}

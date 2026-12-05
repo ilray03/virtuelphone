@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VirtuelPhone Studio — Virtual iPhone &amp; Android Motion Graphics Simulator</title>
+  <link rel="stylesheet" href="css/studio.css" />
+  <link rel="stylesheet" href="css/device.css" />
+  <link rel="stylesheet" href="css/os.css" />
+</head>
+<body class="studio-body">
+  <!-- Top Studio Toolbar -->
+  <header class="studio-topbar" id="studio-topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="6" y="2" width="12" height="20" rx="3" />
+          <line x1="10" y1="5" x2="14" y2="5" stroke-linecap="round" />
+          <circle cx="12" cy="18.5" r="0.8" fill="currentColor" />
+        </svg>
+      </div>
+      <div>
+        <h1>VirtuelPhone <span class="badge">STUDIO</span></h1>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="segmented" role="group" aria-label="Operating System">
+        <button class="seg-btn active" data-os="ios" id="btn-os-ios">
+          <span>iPhone · iOS</span>
+        </button>
+        <button class="seg-btn" data-os="android" id="btn-os-android">
+          <span>Android · Flagship</span>
+        </button>
+      </div>
+
+      <div class="quick-screens" role="group" aria-label="Quick Screen Switch">
+        <button class="pill-btn" data-screen="lock" title="Lock Screen">Lock</button>
+        <button class="pill-btn active" data-screen="home" title="Home Screen">Home</button>
+        <button class="pill-btn" data-screen="messages" title="Messages Simulator">Chat</button>
+        <button class="pill-btn" data-screen="music" title="Music Player">Music</button>
+        <button class="pill-btn" data-screen="call" title="Call Screen">Call</button>
+        <button class="pill-btn" data-screen="media" title="Custom Image/Video Mockup">Mockup</button>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="action-btn" id="btn-touch-cursor" title="Toggle Motion Touch Cursor (T)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5" />
+          <circle cx="12" cy="12" r="9" stroke-dasharray="3 3" />
+        </svg>
+        <span>Touch Dot</span>
+      </button>
+      <button class="action-btn" id="btn-clean-stage" title="Clean Stage for Recording (H)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+        </svg>
+        <span>Clean Stage</span>
+      </button>
+      <button class="action-btn" id="btn-snapshot" title="Capture Phone Frame PNG">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+          <circle cx="12" cy="13" r="4" />
+        </svg>
+        <span>PNG</span>
+      </button>
+      <button class="action-btn primary-rec" id="btn-record" title="Record Studio Video (.webm)">
+        <span class="rec-dot"></span>
+        <span id="rec-label">Record</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="studio-workspace">
+    <!-- Left Sidebar: Hardware, OS & Wallpaper -->
+    <aside class="studio-panel left-panel" id="left-panel">
+      <div class="panel-section">
+        <h2 class="panel-title">Device &amp; Frame</h2>
+
+        <div class="control-group">
+          <label class="control-label">Chassis Finish</label>
+          <div class="swatch-row" id="frame-swatches">
+            <button class="swatch active" data-finish="titanium-natural" style="--swatch:#b8b3a8" title="Natural Titanium"></button>
+            <button class="swatch" data-finish="titanium-black" style="--swatch:#222428" title="Black Titanium"></button>
+            <button class="swatch" data-finish="titanium-desert" style="--swatch:#c5a88d" title="Desert Titanium"></button>
+            <button class="swatch" data-finish="titanium-white" style="--swatch:#ecebe6" title="Silver / Porcelain"></button>
+            <button class="swatch" data-finish="android-hazel" style="--swatch:#5e6c64" title="Hazel Sage"></button>
+            <button class="swatch" data-finish="android-violet" style="--swatch:#6b5b95" title="Iris Violet"></button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control-group half">
+            <label class="control-label" for="input-time">Clock Time</label>
+            <input type="text" id="input-time" class="text-input" value="9:41" maxlength="8" />
+          </div>
+          <div class="control-group half">
+            <label class="control-label" for="input-battery">Battery <span id="val-battery">100%</span></label>
+            <input type="range" id="input-battery" min="5" max="100" value="100" />
+          </div>
+        </div>
+
+        <div class="control-row toggles-row">
+          <label class="toggle-chip">
+            <input type="checkbox" id="chk-glare" checked />
+            <span>Screen Glare</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chk-island" checked />
+            <span>Live Activity</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chk-statusbar" checked />
+            <span>Status Bar</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">Wallpaper &amp; Screen Media</h2>
+        <div class="wallpaper-grid" id="wallpaper-grid">
+          <button class="wp-thumb active" data-wp="aurora" style="background: linear-gradient(145deg, #1d2b64, #7f39fb, #f8cdda)" title="Aurora"></button>
+          <button class="wp-thumb" data-wp="titanium-wave" style="background: linear-gradient(155deg, #0f172a, #1e3a5f, #c89d66)" title="Titanium Wave"></button>
+          <button class="wp-thumb" data-wp="neon-cyber" style="background: linear-gradient(135deg, #090979, #00d4ff, #ff007f)" title="Neon Cyber"></button>
+          <button class="wp-thumb" data-wp="emerald-flow" style="background: linear-gradient(145deg, #022c22, #059669, #6ee7b7)" title="Emerald Flow"></button>
+          <button class="wp-thumb" data-wp="sunset-warm" style="background: linear-gradient(150deg, #4c1d95, #db2777, #f59e0b)" title="Sunset Warm"></button>
+          <button class="wp-thumb" data-wp="minimal-dark" style="background: linear-gradient(180deg, #18181b, #09090b)" title="Minimal Dark"></button>
+        </div>
+
+        <div class="upload-box">
+          <label class="upload-btn" for="upload-screen-media">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Load Image / Video on Screen</span>
+          </label>
+          <input type="file" id="upload-screen-media" accept="image/*,video/*" hidden />
+          <div class="upload-sub">Great for displaying UI mockups or screen recordings inside the phone</div>
+          <button class="mini-link hidden" id="btn-clear-media">Reset Custom Media</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">Stage Background (Video Keying)</h2>
+        <div class="stage-bg-grid" id="stage-bg-grid">
+          <button class="bg-chip active" data-bg="studio-dark">Studio Dark</button>
+          <button class="bg-chip" data-bg="studio-light">Studio Light</button>
+          <button class="bg-chip chroma-g" data-bg="chroma-green">Chroma Green</button>
+          <button class="bg-chip chroma-b" data-bg="chroma-blue">Chroma Blue</button>
+          <button class="bg-chip" data-bg="transparent">Checkerboard</button>
+          <button class="bg-chip" data-bg="gradient-studio">Cinema Glow</button>
+        </div>
+        <div class="control-row" style="margin-top:8px;">
+          <label class="control-label" for="input-custom-bg" style="margin:0;">Custom Backdrop</label>
+          <input type="color" id="input-custom-bg" value="#0e1017" class="color-picker" />
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Interactive 3D Stage -->
+    <section class="studio-stage bg-studio-dark" id="studio-stage">
+      <!-- Clean Stage Exit Floating Bar -->
+      <div class="clean-exit-bar" id="clean-exit-bar">
+        <span class="rec-indicator hidden" id="clean-rec-badge">● REC</span>
+        <button id="btn-exit-clean" class="exit-clean-btn">Exit Clean Stage (H)</button>
+      </div>
+
+      <!-- 3D Perspective Container -->
+      <div class="stage-perspective" id="stage-perspective">
+        <div class="phone-motion-rig motion-static" id="phone-motion-rig">
+          <div class="phone-3d-wrapper" id="phone-3d-wrapper">
+            <!-- Virtual Phone Device -->
+            <div class="phone-device os-ios finish-titanium-natural" id="phone-device">
+              <!-- Hardware Side Buttons -->
+              <div class="hw-btn hw-action" title="Action / Mute"></div>
+              <div class="hw-btn hw-vol-up" title="Volume Up"></div>
+              <div class="hw-btn hw-vol-down" title="Volume Down"></div>
+              <div class="hw-btn hw-power" id="hw-power-btn" title="Power / Lock Screen"></div>
+
+              <!-- Outer Bezel & Inner Display -->
+              <div class="phone-bezel">
+                <div class="phone-screen" id="phone-screen">
+                  <!-- Wallpaper Layer -->
+                  <div class="screen-wallpaper wp-aurora" id="screen-wallpaper"></div>
+
+                  <!-- Status Bar -->
+                  <div class="status-bar" id="status-bar">
+                    <div class="sb-left">
+                      <span class="sb-time" id="sb-time">9:41</span>
+                    </div>
+                    <div class="sb-center">
+                      <!-- iOS Dynamic Island -->
+                      <div class="dynamic-island" id="dynamic-island" title="Click to toggle Live Activity">
+                        <div class="di-camera"></div>
+                        <div class="di-pill-content" id="di-pill-content">
+                          <span class="di-eq"><i></i><i></i><i></i></span>
+                          <span class="di-label">Now Playing</span>
+                        </div>
+                        <div class="di-expanded-content" id="di-expanded-content">
+                          <div class="di-art"></div>
+                          <div class="di-meta">
+                            <strong>Midnight Motion</strong>
+                            <span>Studio Beats</span>
+                          </div>
+                          <div class="di-wave">
+                            <span></span><span></span><span></span><span></span>
+                          </div>
+                        </div>
+                      </div>
+                      <!-- Android Punch-hole Camera -->
+                      <div class="android-camera" id="android-camera"></div>
+                    </div>
+                    <div class="sb-right">
+                      <span class="sb-signal" aria-hidden="true">
+                        <i></i><i></i><i></i><i></i>
+                      </span>
+                      <span class="sb-5g">5G</span>
+                      <div class="sb-battery" id="sb-battery">
+                        <div class="sb-bat-body">
+                          <div class="sb-bat-fill" id="sb-bat-fill" style="width:100%"></div>
+                        </div>
+                        <div class="sb-bat-cap"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Push Notification Banner Container -->
+                  <div class="notification-banner" id="notification-banner">
+                    <div class="notif-icon" id="notif-icon">💬</div>
+                    <div class="notif-body">
+                      <div class="notif-header">
+                        <strong id="notif-app">Messages</strong>
+                        <span id="notif-time">now</span>
+                      </div>
+                      <div class="notif-title" id="notif-title">Alex Rivera</div>
+                      <div class="notif-text" id="notif-text">The new motion render looks insane! 🔥</div>
+                    </div>
+                  </div>
+
+                  <!-- OS Screens Host -->
+                  <div class="os-screens" id="os-screens">
+                    <!-- 1. LOCK SCREEN -->
+                    <div class="os-view view-lock" id="view-lock">
+                      <div class="lock-top">
+                        <div class="lock-icon">🔒</div>
+                        <div class="lock-date" id="lock-date">Saturday, December 5</div>
+                        <div class="lock-clock" id="lock-clock">9:41</div>
+                      </div>
+                      <div class="lock-widgets">
+                        <div class="lock-widget">☀️ 22°</div>
+                        <div class="lock-widget">🔋 <span id="lock-bat-text">100%</span></div>
+                        <div class="lock-widget">📅 10:30</div>
+                      </div>
+                      <div class="lock-bottom">
+                        <button class="lock-quick-btn" id="lock-flash" title="Flashlight">🔦</button>
+                        <button class="lock-unlock-btn" id="btn-unlock">Swipe or Tap to Unlock</button>
+                        <button class="lock-quick-btn" data-open-app="media" title="Camera / Media">📷</button>
+                      </div>
+                    </div>
+
+                    <!-- 2. HOME SCREEN -->
+                    <div class="os-view view-home active" id="view-home">
+                      <div class="home-widgets-row">
+                        <div class="home-widget weather-widget">
+                          <div class="hw-city">Studio City</div>
+                          <div class="hw-temp">22°</div>
+                          <div class="hw-cond">Mostly Clear</div>
+                        </div>
+                        <div class="home-widget clock-widget">
+                          <div class="cw-label">LIVE</div>
+                          <div class="cw-time" id="home-widget-time">9:41</div>
+                          <div class="cw-date" id="home-widget-date">Dec 5</div>
+                        </div>
+                      </div>
+
+                      <div class="app-grid">
+                        <button class="app-icon" data-open-app="messages">
+                          <span class="icon-box icon-green">💬</span>
+                          <span class="icon-name">Messages</span>
+                        </button>
+                        <button class="app-icon" data-open-app="music">
+                          <span class="icon-box icon-pink">🎵</span>
+                          <span class="icon-name">Music</span>
+                        </button>
+                        <button class="app-icon" data-open-app="call">
+                          <span class="icon-box icon-emerald">📞</span>
+                          <span class="icon-name">Phone</span>
+                        </button>
+                        <button class="app-icon" data-open-app="media">
+                          <span class="icon-box icon-amber">🎞️</span>
+                          <span class="icon-name">Mockup</span>
+                        </button>
+                        <button class="app-icon" data-open-app="calculator">
+                          <span class="icon-box icon-dark">🧮</span>
+                          <span class="icon-name">Calculator</span>
+                        </button>
+                        <button class="app-icon" data-open-app="notes">
+                          <span class="icon-box icon-yellow">📝</span>
+                          <span class="icon-name">Notes</span>
+                        </button>
+                        <button class="app-icon" data-open-app="browser">
+                          <span class="icon-box icon-blue">🧭</span>
+                          <span class="icon-name">Browser</span>
+                        </button>
+                        <button class="app-icon" data-open-app="settings">
+                          <span class="icon-box icon-slate">⚙️</span>
+                          <span class="icon-name">Settings</span>
+                        </button>
+                      </div>
+
+                      <div class="home-dock">
+                        <button class="app-icon" data-open-app="call">
+                          <span class="icon-box icon-emerald">📞</span>
+                        </button>
+                        <button class="app-icon" data-open-app="browser">
+                          <span class="icon-box icon-blue">🧭</span>
+                        </button>
+                        <button class="app-icon" data-open-app="messages">
+                          <span class="icon-box icon-green">💬</span>
+                        </button>
+                        <button class="app-icon" data-open-app="music">
+                          <span class="icon-box icon-pink">🎵</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- 3. MESSAGES / CHAT SIMULATOR APP -->
+                    <div class="os-view view-app" id="view-messages">
+                      <div class="app-topbar">
+                        <button class="app-back" data-go-home="true">‹ Back</button>
+                        <div class="chat-peer">
+                          <div class="peer-avatar" id="chat-avatar">AR</div>
+                          <div>
+                            <div class="peer-name" id="chat-contact-name">Alex Rivera</div>
+                            <div class="peer-status" id="chat-peer-status">iMessage</div>
+                          </div>
+                        </div>
+                        <button class="app-action-icon" data-open-app="call" title="Call">📞</button>
+                      </div>
+                      <div class="chat-thread" id="chat-thread">
+                        <!-- Rendered dynamically -->
+                      </div>
+                      <div class="typing-indicator hidden" id="chat-typing">
+                        <span></span><span></span><span></span>
+                      </div>
+                      <form class="chat-input-bar" id="chat-form">
+                        <input type="text" id="chat-input" placeholder="iMessage..." autocomplete="off" />
+                        <button type="submit" class="chat-send-btn">↑</button>
+                      </form>
+                    </div>
+
+                    <!-- 4. MUSIC PLAYER APP -->
+                    <div class="os-view view-app view-music" id="view-music">
+                      <div class="app-topbar light-text">
+                        <button class="app-back" data-go-home="true">‹ Home</button>
+                        <span class="topbar-title">Now Playing</span>
+                        <span class="app-action-icon">•••</span>
+                      </div>
+                      <div class="music-body">
+                        <div class="album-art" id="music-art">
+                          <div class="album-glow"></div>
+                          <div class="album-disc">🎧</div>
+                        </div>
+                        <div class="track-info">
+                          <div class="track-title" id="music-title">Midnight Motion</div>
+                          <div class="track-artist" id="music-artist">Studio Beats · Dolby Atmos</div>
+                        </div>
+                        <div class="music-visualizer" id="music-visualizer">
+                          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                        </div>
+                        <div class="music-progress-wrap">
+                          <input type="range" id="music-progress" min="0" max="100" value="34" />
+                          <div class="music-times">
+                            <span id="music-elapsed">1:12</span>
+                            <span>3:28</span>
+                          </div>
+                        </div>
+                        <div class="music-controls">
+                          <button id="music-prev">⏮</button>
+                          <button id="music-play" class="play-main">▶</button>
+                          <button id="music-next">⏭</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 5. INCOMING / ACTIVE CALL APP -->
+                    <div class="os-view view-app view-call" id="view-call">
+                      <div class="call-bg-blur"></div>
+                      <div class="call-top">
+                        <div class="call-sub" id="call-status-label">incoming call...</div>
+                        <div class="call-name" id="call-caller-name">Alex Rivera</div>
+                        <div class="call-timer hidden" id="call-timer">00:00</div>
+                      </div>
+                      <div class="call-avatar-ring" id="call-avatar-ring">
+                        <div class="call-avatar-circle" id="call-avatar-initials">AR</div>
+                      </div>
+                      <div class="call-actions" id="call-actions-incoming">
+                        <button class="call-btn decline" id="btn-call-decline">
+                          <span>✕</span>
+                          <small>Decline</small>
+                        </button>
+                        <button class="call-btn accept" id="btn-call-accept">
+                          <span>📞</span>
+                          <small>Accept</small>
+                        </button>
+                      </div>
+                      <div class="call-actions hidden" id="call-actions-active">
+                        <button class="call-btn mute" id="btn-call-mute">
+                          <span>🎙️</span>
+                          <small>Mute</small>
+                        </button>
+                        <button class="call-btn decline" id="btn-call-end">
+                          <span>📵</span>
+                          <small>End</small>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- 6. CUSTOM MEDIA / UI MOCKUP VIEWER -->
+                    <div class="os-view view-app view-media" id="view-media">
+                      <div class="media-stage" id="media-stage">
+                        <div class="media-empty" id="media-empty">
+                          <div class="media-empty-icon">🎬</div>
+                          <h3>Mockup &amp; Video Viewer</h3>
+                          <p>Upload any UI screenshot, design, or screen recording from the left panel to display it edge-to-edge inside this phone.</p>
+                          <label for="upload-screen-media" class="media-upload-cta">Choose Image or Video</label>
+                        </div>
+                        <img id="custom-media-img" class="custom-media hidden" alt="Custom screen mockup" />
+                        <video id="custom-media-video" class="custom-media hidden" loop playsinline controls></video>
+                      </div>
+                      <button class="floating-home-chip" data-go-home="true" title="Return to Home">‹ Home</button>
+                    </div>
+
+                    <!-- 7. WORKING CALCULATOR APP -->
+                    <div class="os-view view-app view-calc" id="view-calculator">
+                      <div class="app-topbar light-text">
+                        <button class="app-back" data-go-home="true">‹ Home</button>
+                        <span class="topbar-title">Calculator</span>
+                        <span></span>
+                      </div>
+                      <div class="calc-display" id="calc-display">0</div>
+                      <div class="calc-grid" id="calc-grid">
+                        <button class="c-btn fn" data-calc="AC">AC</button>
+                        <button class="c-btn fn" data-calc="±">±</button>
+                        <button class="c-btn fn" data-calc="%">%</button>
+                        <button class="c-btn op" data-calc="÷">÷</button>
+                        <button class="c-btn" data-calc="7">7</button>
+                        <button class="c-btn" data-calc="8">8</button>
+                        <button class="c-btn" data-calc="9">9</button>
+                        <button class="c-btn op" data-calc="×">×</button>
+                        <button class="c-btn" data-calc="4">4</button>
+                        <button class="c-btn" data-calc="5">5</button>
+                        <button class="c-btn" data-calc="6">6</button>
+                        <button class="c-btn op" data-calc="-">−</button>
+                        <button class="c-btn" data-calc="1">1</button>
+                        <button class="c-btn" data-calc="2">2</button>
+                        <button class="c-btn" data-calc="3">3</button>
+                        <button class="c-btn op" data-calc="+">+</button>
+                        <button class="c-btn zero" data-calc="0">0</button>
+                        <button class="c-btn" data-calc=".">.</button>
+                        <button class="c-btn op" data-calc="=">=</button>
+                      </div>
+                    </div>
+
+                    <!-- 8. NOTES APP -->
+                    <div class="os-view view-app view-notes" id="view-notes">
+                      <div class="app-topbar">
+                        <button class="app-back" data-go-home="true">‹ Home</button>
+                        <span class="topbar-title">Notes</span>
+                        <button class="app-action-icon" id="btn-new-note">+</button>
+                      </div>
+                      <div class="notes-body">
+                        <input type="text" id="note-title" class="note-title-input" value="Motion Scene Ideas" />
+                        <textarea id="note-content" class="note-textarea">• 3D iPhone hero reveal on chroma green
+• Trigger incoming notification at 00:02
+• Play chat typing script for reel</textarea>
+                      </div>
+                    </div>
+
+                    <!-- 9. BROWSER APP -->
+                    <div class="os-view view-app view-browser" id="view-browser">
+                      <div class="app-topbar">
+                        <button class="app-back" data-go-home="true">‹ Home</button>
+                        <div class="url-pill" id="browser-url">virtuelphone.studio</div>
+                        <button class="app-action-icon" id="btn-browser-refresh">↻</button>
+                      </div>
+                      <div class="browser-content">
+                        <div class="browser-card">
+                          <span class="b-tag">SHOWCASE</span>
+                          <h3>Interactive Web Preview</h3>
+                          <p>Simulate mobile web pages, product launches, and app promos directly inside iOS or Android frames.</p>
+                          <div class="browser-metrics">
+                            <div><strong>60fps</strong><span>3D Motion</span></div>
+                            <div><strong>iOS/And</strong><span>Dual OS</span></div>
+                            <div><strong>Chroma</strong><span>Key Ready</span></div>
+                          </div>
+                          <button class="browser-cta" data-open-app="messages">Try Chat Demo →</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 10. SETTINGS APP -->
+                    <div class="os-view view-app view-settings" id="view-settings">
+                      <div class="app-topbar">
+                        <button class="app-back" data-go-home="true">‹ Home</button>
+                        <span class="topbar-title">Settings</span>
+                        <span></span>
+                      </div>
+                      <div class="settings-list">
+                        <div class="setting-card">
+                          <div class="setting-avatar">VP</div>
+                          <div>
+                            <strong>VirtuelPhone User</strong>
+                            <small id="settings-os-label">iOS 18.2 Simulator</small>
+                          </div>
+                        </div>
+                        <div class="setting-group">
+                          <button class="setting-item" id="set-switch-os">
+                            <span>Switch OS (iOS / Android)</span>
+                            <span>⇄</span>
+                          </button>
+                          <button class="setting-item" data-open-app="lock">
+                            <span>Go to Lock Screen</span>
+                            <span>›</span>
+                          </button>
+                          <button class="setting-item" data-open-app="media">
+                            <span>Open Mockup Loader</span>
+                            <span>›</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- System Navigation Bar (iOS Home Indicator / Android Nav) -->
+                  <div class="system-nav" id="system-nav" title="Click to return Home">
+                    <div class="ios-home-indicator"></div>
+                    <div class="android-nav-bar">
+                      <button class="and-nav-btn" id="and-back" title="Back">◁</button>
+                      <button class="and-nav-btn" id="and-home" title="Home">○</button>
+                      <button class="and-nav-btn" id="and-recents" title="Lock">□</button>
+                    </div>
+                  </div>
+
+                  <!-- Glass Screen Reflection Overlay -->
+                  <div class="screen-glare" id="screen-glare"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle Stage Hint -->
+      <div class="stage-hint" id="stage-hint">
+        Drag stage to rotate 3D · Click inside phone to interact · Press <kbd>H</kbd> for Clean Stage
+      </div>
+
+      <!-- Touch Pointer Overlay for Motion Graphics Recording -->
+      <div class="touch-cursor hidden" id="touch-cursor"></div>
+    </section>
+
+    <!-- Right Sidebar: Motion Graphics, Notifications & Chat/Call Director -->
+    <aside class="studio-panel right-panel" id="right-panel">
+      <div class="panel-section">
+        <div class="panel-header-row">
+          <h2 class="panel-title">3D Motion &amp; Camera</h2>
+          <button class="mini-link" id="btn-reset-3d">Reset</button>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label">Motion Animation Preset</label>
+          <div class="motion-grid" id="motion-presets">
+            <button class="motion-chip active" data-motion="static">Static</button>
+            <button class="motion-chip" data-motion="float">Float</button>
+            <button class="motion-chip" data-motion="hero">Hero Reveal</button>
+            <button class="motion-chip" data-motion="orbit">Orbit Pan</button>
+            <button class="motion-chip" data-motion="bounce">Pop Tilt</button>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-row">
+            <label for="rot-x">Tilt X</label>
+            <input type="range" id="rot-x" min="-45" max="45" value="0" />
+            <span id="val-rot-x">0°</span>
+          </div>
+          <div class="slider-row">
+            <label for="rot-y">Rotate Y</label>
+            <input type="range" id="rot-y" min="-55" max="55" value="0" />
+            <span id="val-rot-y">0°</span>
+          </div>
+          <div class="slider-row">
+            <label for="rot-z">Roll Z</label>
+            <input type="range" id="rot-z" min="-35" max="35" value="0" />
+            <span id="val-rot-z">0°</span>
+          </div>
+          <div class="slider-row">
+            <label for="phone-scale">Scale</label>
+            <input type="range" id="phone-scale" min="60" max="130" value="96" />
+            <span id="val-scale">96%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">Push Notification Trigger</h2>
+        <div class="control-row">
+          <input type="text" id="notif-input-app" class="text-input half" value="Messages" placeholder="App" />
+          <input type="text" id="notif-input-title" class="text-input half" value="Alex Rivera" placeholder="Title" />
+        </div>
+        <input type="text" id="notif-input-body" class="text-input" value="New motion cut is ready to review! 🚀" placeholder="Notification message..." style="margin-top:6px;" />
+        <button class="studio-btn full" id="btn-send-notif" style="margin-top:8px;">
+          Trigger Notification Banner
+        </button>
+      </div>
+
+      <div class="panel-section">
+        <h2 class="panel-title">Chat &amp; Call Director</h2>
+        <div class="control-row">
+          <input type="text" id="director-contact" class="text-input" value="Alex Rivera" placeholder="Contact Name" />
+        </div>
+        <div class="control-row" style="margin-top:6px;">
+          <select id="director-sender" class="text-input half">
+            <option value="them">From: Contact</option>
+            <option value="me">From: Me</option>
+          </select>
+          <input type="text" id="director-msg" class="text-input half" placeholder="Type message..." />
+        </div>
+        <div class="control-row" style="margin-top:6px; gap:6px;">
+          <button class="studio-btn half" id="btn-add-chat">Add Bubble</button>
+          <button class="studio-btn accent half" id="btn-play-chat">▶ Play Demo</button>
+        </div>
+        <div class="control-row" style="margin-top:6px; gap:6px;">
+          <button class="studio-btn half" id="btn-trigger-call">📞 Incoming Call</button>
+          <button class="studio-btn half" id="btn-clear-chat">Clear Chat</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="studio-toast"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/phone-os.js"></script>
+  <script src="js/studio.js"></script>
+</body>
+</html>

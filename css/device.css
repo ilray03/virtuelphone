@@ -1,0 +1,194 @@
+/* 3D Perspective & Motion Rig */
+.stage-perspective {
+  perspective: 1400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.phone-motion-rig {
+  transform-style: preserve-3d;
+}
+
+.phone-3d-wrapper {
+  transform-style: preserve-3d;
+  transition: transform 0.08s linear;
+}
+
+/* Motion Graphics Keyframe Presets */
+.phone-motion-rig.motion-float {
+  animation: motionFloat 4.8s ease-in-out infinite;
+}
+
+.phone-motion-rig.motion-hero {
+  animation: motionHero 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.phone-motion-rig.motion-orbit {
+  animation: motionOrbit 7s ease-in-out infinite;
+}
+
+.phone-motion-rig.motion-bounce {
+  animation: motionBounce 3.6s ease-in-out infinite;
+}
+
+@keyframes motionFloat {
+  0%, 100% { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
+  50% { transform: translateY(-16px) rotateX(3deg) rotateY(-4deg); }
+}
+
+@keyframes motionHero {
+  0% { transform: translateY(45px) scale(0.88) rotateX(18deg) rotateY(-24deg); opacity: 0.7; }
+  25%, 75% { transform: translateY(0px) scale(1) rotateX(2deg) rotateY(-6deg); opacity: 1; }
+  100% { transform: translateY(45px) scale(0.88) rotateX(18deg) rotateY(-24deg); opacity: 0.7; }
+}
+
+@keyframes motionOrbit {
+  0%, 100% { transform: rotateY(-18deg) rotateX(5deg); }
+  50% { transform: rotateY(18deg) rotateX(-4deg); }
+}
+
+@keyframes motionBounce {
+  0%, 100% { transform: scale(1) rotateZ(0deg); }
+  25% { transform: scale(1.03) rotateZ(-2deg) rotateY(-8deg); }
+  65% { transform: scale(0.98) rotateZ(1.5deg) rotateY(7deg); }
+}
+
+/* Phone Chassis */
+.phone-device {
+  position: relative;
+  width: 332px;
+  height: 684px;
+  border-radius: 54px;
+  padding: 12px;
+  background: linear-gradient(145deg, #c7c2b6, #8f8a7e 45%, #d6d1c6 100%);
+  box-shadow:
+    0 34px 75px rgba(0, 0, 0, 0.58),
+    0 10px 25px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.35),
+    inset 0 0 6px rgba(0, 0, 0, 0.45);
+  transition: border-radius 0.3s ease, background 0.3s ease;
+  cursor: default;
+}
+
+/* Android Frame Shape Override */
+.phone-device.os-android {
+  border-radius: 34px;
+  padding: 10px;
+}
+
+/* Chassis Finishes */
+.phone-device.finish-titanium-natural {
+  background: linear-gradient(145deg, #cac5b9, #8d887c 48%, #d7d2c6 100%);
+}
+
+.phone-device.finish-titanium-black {
+  background: linear-gradient(145deg, #353840, #17191e 50%, #3a3e47 100%);
+}
+
+.phone-device.finish-titanium-desert {
+  background: linear-gradient(145deg, #d7bfa7, #9c7f64 48%, #e2cbb4 100%);
+}
+
+.phone-device.finish-titanium-white {
+  background: linear-gradient(145deg, #f3f2ed, #b9b7af 48%, #ffffff 100%);
+}
+
+.phone-device.finish-android-hazel {
+  background: linear-gradient(145deg, #74847b, #44504a 50%, #83948a 100%);
+}
+
+.phone-device.finish-android-violet {
+  background: linear-gradient(145deg, #8775b8, #4b3f72 50%, #9886c9 100%);
+}
+
+/* Hardware Side Buttons */
+.hw-btn {
+  position: absolute;
+  width: 4px;
+  border-radius: 3px;
+  background: inherit;
+  filter: brightness(0.92);
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.45);
+}
+
+.hw-action {
+  left: -3px;
+  top: 108px;
+  height: 26px;
+}
+
+.hw-vol-up {
+  left: -3px;
+  top: 152px;
+  height: 48px;
+}
+
+.hw-vol-down {
+  left: -3px;
+  top: 212px;
+  height: 48px;
+}
+
+.hw-power {
+  right: -3px;
+  top: 175px;
+  height: 76px;
+  cursor: pointer;
+}
+
+.hw-power:hover {
+  filter: brightness(1.15);
+}
+
+/* Bezel & Glass Display */
+.phone-bezel {
+  width: 100%;
+  height: 100%;
+  background: #060709;
+  border-radius: 44px;
+  padding: 5px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: border-radius 0.3s ease;
+}
+
+.phone-device.os-android .phone-bezel {
+  border-radius: 26px;
+  padding: 4px;
+}
+
+.phone-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 39px;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  transition: border-radius 0.3s ease;
+}
+
+.phone-device.os-android .phone-screen {
+  border-radius: 22px;
+}
+
+/* Screen Glass Glare */
+.screen-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 24%,
+    transparent 45%,
+    rgba(255, 255, 255, 0.03) 82%,
+    rgba(255, 255, 255, 0.09) 100%
+  );
+}
+
+.screen-glare.off {
+  opacity: 0;
+}
