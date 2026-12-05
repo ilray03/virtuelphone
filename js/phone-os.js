@@ -67,6 +67,11 @@
       btn.classList.toggle('active', btn.dataset.screen === screenName);
     });
 
+    if (screenName === 'messages') {
+      const badge = document.querySelector('.icon-messages .app-badge');
+      if (badge) badge.classList.add('hidden');
+    }
+
     if (screenName !== 'call') {
       stopCallTimer();
     }
@@ -82,13 +87,27 @@
   }
 
   function triggerNotification(app, title, body) {
-    document.getElementById('notif-app').textContent = app || 'Messages';
+    const appName = app || 'Messages';
+    const lower = appName.toLowerCase();
+    const iconEl = document.getElementById('notif-icon');
+
+    document.getElementById('notif-app').textContent = appName;
     document.getElementById('notif-title').textContent = title || state.contactName;
     document.getElementById('notif-text').textContent = body || 'New notification';
-    document.getElementById('notif-icon').textContent =
-      app.toLowerCase().includes('music') ? '🎵' :
-      app.toLowerCase().includes('call') ? '📞' :
-      app.toLowerCase().includes('mail') ? '✉️' : '💬';
+
+    if (lower.includes('music')) {
+      iconEl.style.background = 'linear-gradient(180deg, #fb5c74 0%, #fa243c 100%)';
+      iconEl.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M19 3.6v11.6a3.4 3.4 0 1 1-2-3.1V7.7L9.5 9.4v7.8a3.4 3.4 0 1 1-2-3.1V6.3a1.3 1.3 0 0 1 1-1.26l9-2.1A1.2 1.2 0 0 1 19 3.6Z"/></svg>';
+    } else if (lower.includes('call') || lower.includes('phone')) {
+      iconEl.style.background = 'linear-gradient(180deg, #52ee74 0%, #13ba39 100%)';
+      iconEl.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2Z"/></svg>';
+    } else if (lower.includes('mail')) {
+      iconEl.style.background = 'linear-gradient(180deg, #38bdf8 0%, #2563eb 100%)';
+      iconEl.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+    } else {
+      iconEl.style.background = 'linear-gradient(180deg, #5ef078 0%, #16c63d 100%)';
+      iconEl.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="#fff"><path d="M12 3.2C6.48 3.2 2 6.87 2 11.4c0 2.55 1.42 4.83 3.65 6.33-.2 1.4-.84 2.65-1.85 3.52 1.88-.18 3.66-.86 5.08-1.94.98.2 2.03.3 3.12.3 5.52 0 10-3.67 10-8.2S17.52 3.2 12 3.2Z"/></svg>';
+    }
 
     notifBanner.classList.remove('visible');
     void notifBanner.offsetWidth;
@@ -173,7 +192,9 @@
     const art = document.getElementById('music-art');
     const viz = document.getElementById('music-visualizer');
 
-    playBtn.textContent = state.musicPlaying ? '⏸' : '▶';
+    playBtn.innerHTML = state.musicPlaying
+      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+      : '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>';
     art.classList.toggle('playing', state.musicPlaying);
     viz.classList.toggle('playing', state.musicPlaying);
 

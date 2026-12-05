@@ -1,6 +1,6 @@
 /* 3D Perspective & Motion Rig */
 .stage-perspective {
-  perspective: 1400px;
+  perspective: 1600px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -55,138 +55,198 @@
   65% { transform: scale(0.98) rotateZ(1.5deg) rotateY(7deg); }
 }
 
-/* Phone Chassis */
+/* Ultra-Realistic Phone Chassis */
 .phone-device {
   position: relative;
-  width: 332px;
-  height: 684px;
-  border-radius: 54px;
-  padding: 12px;
-  background: linear-gradient(145deg, #c7c2b6, #8f8a7e 45%, #d6d1c6 100%);
+  width: 334px;
+  height: 690px;
+  border-radius: 56px;
+  padding: 9px;
+  background: linear-gradient(
+    145deg,
+    #d6d1c6 0%,
+    #9c978b 18%,
+    #787368 48%,
+    #bdb7ab 78%,
+    #e5e1d7 100%
+  );
   box-shadow:
-    0 34px 75px rgba(0, 0, 0, 0.58),
-    0 10px 25px rgba(0, 0, 0, 0.35),
-    inset 0 0 0 2px rgba(255, 255, 255, 0.35),
-    inset 0 0 6px rgba(0, 0, 0, 0.45);
+    0 46px 90px -12px rgba(0, 0, 0, 0.72),
+    0 18px 36px -8px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.22),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.65),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.45),
+    inset 2px 0 3px rgba(255, 255, 255, 0.28),
+    inset -2px 0 3px rgba(0, 0, 0, 0.28);
   transition: border-radius 0.3s ease, background 0.3s ease;
   cursor: default;
 }
 
+/* Subtle Antenna Band Lines on Frame */
+.phone-device::before,
+.phone-device::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  pointer-events: none;
+  border-left: 3px solid rgba(40, 40, 45, 0.38);
+  border-right: 3px solid rgba(40, 40, 45, 0.38);
+}
+
+.phone-device::before {
+  top: 72px;
+}
+
+.phone-device::after {
+  bottom: 72px;
+}
+
 /* Android Frame Shape Override */
 .phone-device.os-android {
-  border-radius: 34px;
-  padding: 10px;
+  border-radius: 36px;
+  padding: 8px;
 }
 
 /* Chassis Finishes */
 .phone-device.finish-titanium-natural {
-  background: linear-gradient(145deg, #cac5b9, #8d887c 48%, #d7d2c6 100%);
+  background: linear-gradient(145deg, #d7d2c6 0%, #9b968a 20%, #767166 52%, #c4beb2 82%, #e6e2d8 100%);
 }
 
 .phone-device.finish-titanium-black {
-  background: linear-gradient(145deg, #353840, #17191e 50%, #3a3e47 100%);
+  background: linear-gradient(145deg, #434752 0%, #23262d 22%, #13151a 55%, #2f333c 85%, #4a4f5c 100%);
 }
 
 .phone-device.finish-titanium-desert {
-  background: linear-gradient(145deg, #d7bfa7, #9c7f64 48%, #e2cbb4 100%);
+  background: linear-gradient(145deg, #e5ceb7 0%, #b5977b 22%, #8e7055 52%, #cfaea0 82%, #edd8c2 100%);
 }
 
 .phone-device.finish-titanium-white {
-  background: linear-gradient(145deg, #f3f2ed, #b9b7af 48%, #ffffff 100%);
+  background: linear-gradient(145deg, #ffffff 0%, #d4d2ca 22%, #aba8a0 52%, #e8e6e0 82%, #ffffff 100%);
 }
 
 .phone-device.finish-android-hazel {
-  background: linear-gradient(145deg, #74847b, #44504a 50%, #83948a 100%);
+  background: linear-gradient(145deg, #87978e 0%, #5a6860 24%, #3d4842 54%, #728279 84%, #9aa9a0 100%);
 }
 
 .phone-device.finish-android-violet {
-  background: linear-gradient(145deg, #8775b8, #4b3f72 50%, #9886c9 100%);
+  background: linear-gradient(145deg, #9c8ad0 0%, #685896 24%, #443869 54%, #8270b4 84%, #b09fe2 100%);
 }
 
-/* Hardware Side Buttons */
+/* Hardware Side Buttons (Metallic Bevel) */
 .hw-btn {
   position: absolute;
-  width: 4px;
+  width: 3.5px;
   border-radius: 3px;
   background: inherit;
-  filter: brightness(0.92);
-  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.45);
+  filter: brightness(0.95);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.5),
+    0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
 .hw-action {
-  left: -3px;
-  top: 108px;
+  left: -3.5px;
+  top: 112px;
   height: 26px;
 }
 
 .hw-vol-up {
-  left: -3px;
-  top: 152px;
-  height: 48px;
+  left: -3.5px;
+  top: 156px;
+  height: 50px;
 }
 
 .hw-vol-down {
-  left: -3px;
-  top: 212px;
-  height: 48px;
+  left: -3.5px;
+  top: 218px;
+  height: 50px;
 }
 
 .hw-power {
-  right: -3px;
-  top: 175px;
-  height: 76px;
+  right: -3.5px;
+  top: 178px;
+  height: 82px;
   cursor: pointer;
 }
 
 .hw-power:hover {
-  filter: brightness(1.15);
+  filter: brightness(1.18);
 }
 
-/* Bezel & Glass Display */
+/* Ultra-thin Bezel & Top Earpiece Speaker Slit */
 .phone-bezel {
+  position: relative;
   width: 100%;
   height: 100%;
-  background: #060709;
-  border-radius: 44px;
+  background: #040507;
+  border-radius: 47px;
   padding: 5px;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 0 0 1.2px rgba(255, 255, 255, 0.14),
+    inset 0 0 8px rgba(0, 0, 0, 0.9);
   transition: border-radius 0.3s ease;
 }
 
+.phone-bezel::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 2.5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #0b0d12, #222630 50%, #0b0d12);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.9);
+  z-index: 65;
+}
+
 .phone-device.os-android .phone-bezel {
-  border-radius: 26px;
+  border-radius: 28px;
   padding: 4px;
+}
+
+.phone-device.os-android .phone-bezel::before {
+  width: 48px;
+  top: 2px;
 }
 
 .phone-screen {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 39px;
+  border-radius: 42px;
   overflow: hidden;
   background: #000;
   color: #fff;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
   transition: border-radius 0.3s ease;
 }
 
 .phone-device.os-android .phone-screen {
-  border-radius: 22px;
+  border-radius: 24px;
 }
 
-/* Screen Glass Glare */
+/* Multi-layered Glass Reflection Overlay */
 .screen-glare {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 60;
-  background: linear-gradient(
-    125deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.04) 24%,
-    transparent 45%,
-    rgba(255, 255, 255, 0.03) 82%,
-    rgba(255, 255, 255, 0.09) 100%
-  );
+  background:
+    linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(255, 255, 255, 0.04) 22%,
+      transparent 42%,
+      transparent 78%,
+      rgba(255, 255, 255, 0.05) 92%,
+      rgba(255, 255, 255, 0.1) 100%
+    ),
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.06), transparent 60%);
 }
 
 .screen-glare.off {
